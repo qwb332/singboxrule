@@ -157,7 +157,19 @@ if (Array.isArray(config.outbounds)) {
       if (!outbound.tls) outbound.tls = {};
       outbound.tls.insecure = true;
 
-      delete outbound.obfs;
+      const flatType = typeof outbound.obfs === 'string' ? outbound.obfs : (outbound.obfs_type || outbound['obfs-type']);
+      const flatPwd = outbound.obfs_password || outbound['obfs-password'];
+      if (flatType && flatPwd) {
+        outbound.obfs = { type: flatType, password: flatPwd };
+      } else if (
+        !outbound.obfs ||
+        typeof outbound.obfs !== 'object' ||
+        !outbound.obfs.type ||
+        !outbound.obfs.password
+      ) {
+        delete outbound.obfs;
+      }
+
       delete outbound.obfs_type;
       delete outbound.obfs_password;
       delete outbound["obfs-type"];

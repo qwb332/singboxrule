@@ -4,19 +4,17 @@
     "servers": [
       {"tag": "local", "type": "local", "prefer_go": true},
       {"tag": "ali", "type": "https", "server": "223.5.5.5"},
-      {"tag": "tx", "type": "https", "server": "doh.pub", "domain_resolver": "hosts"},
       {"tag": "google", "type": "https", "server": "8.8.8.8", "detour": "默认代理"},
-      {"tag": "fake-ip-dns-server", "type": "fakeip", "inet4_range": "198.19.0.0/16", "inet6_range": "2001:2::/48"},
-      {"type": "hosts", "tag": "hosts", "predefined": {"doh.pub": ["1.12.12.21", "120.53.53.53"]}}
+      {"tag": "fake-ip-dns-server", "type": "fakeip", "inet4_range": "198.19.0.0/16", "inet6_range": "2001:2::/48"}
     ],
     "rules": [
       {"query_type": ["HTTPS", "SVCB"], "action": "reject"},
-      {"clash_mode": "Direct", "server": "tx"},
+      {"clash_mode": "Direct", "server": "ali"},
       {"clash_mode": "Global", "server": "fake-ip-dns-server"},
-      {"rule_set": ["fakeipfilter-cn", "geosite-mycn", "cn", "microsoft@cn", "apple@cn", "private"], "server": "tx"},
+      {"rule_set": ["fakeipfilter-cn", "geosite-mycn", "cn", "microsoft@cn", "apple@cn", "steam@cn", "private"], "server": "ali"},
       {"rule_set": "fakeipfilter-!cn", "server": "google"},
       {"type": "logical", "mode": "and", "rules": [{"query_type": ["A", "AAAA"]}, {"rule_set": "geolocation-!cn", "invert": true}], "action": "evaluate", "server": "google", "client_subnet": "223.5.5.0/24", "timeout": "4s"},
-      {"match_response": true, "rule_set": "geoip-cn", "server": "tx"},
+      {"match_response": true, "rule_set": "geoip-cn", "server": "ali"},
       {"query_type": ["A", "AAAA"], "server": "fake-ip-dns-server", "rewrite_ttl": 1}
     ],
     "final": "google",
@@ -56,7 +54,7 @@
     {"tag": "自动选择", "type": "urltest", "outbounds": [], "url": "https://clients1.google.com/generate_204", "interval": "30m", "tolerance": 100},
     {"tag": "延迟辅助", "type": "urltest", "outbounds": ["直连"], "url": "http://connect.rom.miui.com/generate_204", "interval": "30m"},
     {"tag": "GLOBAL", "type": "selector", "outbounds": ["默认代理", "AI", "YouTube", "Google", "Github", "Telegram", "TikTok", "Netflix", "Wallet", "Steam", "Microsoft", "OneDrive", "Apple", "Download", "Socks5", "Bybit", "KRAV", "漏网之鱼", "日本手动", "狮城手动", "香港手动", "美国手动", "台湾手动", "韩国手动", "手动选择", "自动选择", "延迟辅助", "直连"]},
-    {"tag": "直连", "type": "direct", "domain_resolver": "tx"}
+    {"tag": "直连", "type": "direct", "domain_resolver": "ali"}
   ],
   "http_clients": [
     {"tag": "直连下载", "detour": "直连"}
@@ -65,9 +63,11 @@
     "rules": [
       {"inbound": "dns-in", "action": "hijack-dns"},
       {"ip_is_private": true, "outbound": "直连"},
-      {"type": "logical", "mode": "or", "rules": [{"domain_suffix": "push.apple.com"}, {"rule_set": "geoip-telegram"}], "invert": true, "action": "sniff", "sniffer": ["http", "tls", "stun", "quic", "dns"], "timeout": "100ms"},
+      {"type": "logical", "mode": "or", "rules": [{"domain_suffix": "push.apple.com"}, {"rule_set": ["geoip-telegram", "geoip-cn"]}], "invert": true, "action": "sniff", "sniffer": ["http", "tls", "stun", "quic", "dns"], "timeout": "100ms"},
       {"rule_set": "geosite-mycn", "outbound": "直连"},
-      {"type": "logical", "mode": "or", "rules": [{"port": 853}, {"protocol": ["stun", "quic"]}], "action": "reject", "no_drop": true},
+      {"port": 123, "outbound": "直连"},
+      {"type": "logical", "mode": "or", "rules": [{"port": 853}, {"protocol": "stun"}], "action": "reject", "no_drop": true},
+      {"type": "logical", "mode": "and", "rules": [{"protocol": "quic"}, {"rule_set": ["geosite-mycn", "cn", "microsoft@cn", "apple@cn", "steam@cn", "private", "geoip-cn"], "invert": true}], "action": "reject", "no_drop": true},
       {"network": "icmp", "action": "resolve"},
       {"network": "icmp", "outbound": "直连"},
       {"clash_mode": "Direct", "outbound": "直连"},
@@ -94,6 +94,7 @@
       {"rule_set": "category-cryptocurrency", "outbound": "Wallet"},
       {"rule_set": "steam@cn", "outbound": "直连"},
       {"rule_set": "steam", "outbound": "Steam"},
+      {"rule_set": "cn", "outbound": "直连"},
       {"action": "resolve"},
       {"rule_set": "geosite-socks5", "outbound": "Socks5"},
       {"rule_set": "geolocation-!cn", "outbound": "默认代理"},
@@ -113,7 +114,7 @@
     "final": "漏网之鱼",
     "default_http_client": "直连下载",
     "auto_detect_interface": true,
-    "default_domain_resolver": {"server": "tx"}
+    "default_domain_resolver": {"server": "ali"}
   },
   "inbounds": [
     {
