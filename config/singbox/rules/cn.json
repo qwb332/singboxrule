@@ -3,6 +3,7 @@
   "rules": [
     {
       "domain_suffix": [
+        "mynocode.host",
         "gd-yjf.com",
         "appsflyersdk.com",
         "checktrustworthiness.com",
