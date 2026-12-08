@@ -3,6 +3,8 @@
   "rules": [
     {
       "domain_suffix": [
+        "tapdb.net",
+        "example.com",
         "yueyouqu.com",
         "mynocode.host",
         "gd-yjf.com",
