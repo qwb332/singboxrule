@@ -43,10 +43,10 @@ RCLOCAL=/etc/rc.local
 
 TCP_PORT=7892
 UDP_PORT=7893
-TMARK=0x80
+TMARK=0x82
 TMASK=0xff
-TTABLE=80
-TPREF=1024
+TTABLE=82
+TPREF=1026
 # connmark：标记「直通且非 fake-ip」的 TCP 连接，用于放行其内核 RST
 RSTMARK=0x0000004d
 
@@ -166,8 +166,11 @@ drop_routes() {
 persist_rclocal() {
 	[ -f "$RCLOCAL" ] || return 0
 	if grep -qF "$TAG_ON" "$RCLOCAL"; then
-		log "rc.local 已包含持久化片段"
-		return 0
+		if [ "$FORCE" = 0 ] && grep -qF "lookup $TTABLE" "$RCLOCAL"; then
+			log "rc.local 已包含持久化片段 (table $TTABLE)"
+			return 0
+		fi
+		unpersist_rclocal
 	fi
 	cat > "$TMP/rclocal.txt" <<EOF
 $TAG_ON (UDP tproxy 策略路由，勿删)
@@ -234,10 +237,10 @@ EOF
 	cat > "$TMP/udp.nft" <<'EOF'
 		# >>> wb-dscp-patch
 		{% if (fake_ip_range): %}
-		meta l4proto udp ip dscp @bypass_dscp ip daddr {{ fake_ip_range }} counter meta mark set 0x80 tproxy ip to :7893 accept
+		meta l4proto udp ip dscp @bypass_dscp ip daddr {{ fake_ip_range }} counter meta mark set 0x82 tproxy ip to :7893 accept
 		{% endif %}
 		{% if (fake_ip6_range && length(bypass_dscp) > 0): %}
-		meta l4proto udp ip6 dscp { {{ join(', ', bypass_dscp) }} } ip6 daddr {{ fake_ip6_range }} counter meta mark set 0x80 tproxy ip6 to :7893 accept
+		meta l4proto udp ip6 dscp { {{ join(', ', bypass_dscp) }} } ip6 daddr {{ fake_ip6_range }} counter meta mark set 0x82 tproxy ip6 to :7893 accept
 		{% endif %}
 		# <<< wb-dscp-patch
 EOF

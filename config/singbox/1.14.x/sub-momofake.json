@@ -21,7 +21,7 @@
     "strategy": "prefer_ipv4",
     "cache_capacity": 8192,
     "optimistic": {
-      "enabled": true
+      "enabled": false
     },
     "reverse_mapping": true
   },

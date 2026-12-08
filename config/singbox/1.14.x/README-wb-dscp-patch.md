@@ -10,7 +10,7 @@
    - 当手机/PC 直通应用（带 `DSCP 4`）访问未命中 `cn` 规则集的域名而拿到旁路由下发的 FakeIP（`198.19.0.0/16`、`2001:2::/48`）时，原有 `momo` 规则会把它送进 `:7890` 走代理；
    - 本补丁会在 `nftables` 中将 **`DSCP 4 + FakeIP`** 的流量精准拐进 `sing-box` 的专用直连入站：
      - TCP → `redirect :7892`（`dscp-in`）
-     - UDP → `tproxy :7893`（`dscp-udp-in`，含 `fwmark 0x80/0xff -> table 80` 策略路由与 `/etc/rc.local` 持久化）
+     - UDP → `tproxy :7893`（`dscp-udp-in`，含独立 `fwmark 0x82/0xff -> table 82` 策略路由与 `/etc/rc.local` 持久化，避开 `momo` 重启清理的 `table 80`/`81`）
    - `sing-box` 反查 FakeIP 对应的原始域名，直接经 `直连`（阿里 DoH 解析）走宽带直出。
 2. **自动修复 OpenWrt `nftables v1.1.6` IPv6 DSCP 字节序 Bug**：
    - `x86_64` 小端序下 `ip6 dscp @bypass_dscp` 命名集合匹配存在上游字节序 Bug（永远 0 命中）；
