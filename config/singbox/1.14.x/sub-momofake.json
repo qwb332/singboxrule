@@ -3,19 +3,19 @@
   "dns": {
     "servers": [
       {"tag": "local", "type": "local", "prefer_go": true},
-      {"tag": "ali", "type": "https", "server": "223.5.5.5"},
+      {"tag": "isp", "type": "udp", "server": "192.168.2.1"},
       {"tag": "google", "type": "https", "server": "8.8.8.8", "detour": "默认代理"},
       {"tag": "fake-ip-dns-server", "type": "fakeip", "inet4_range": "198.19.0.0/16", "inet6_range": "2001:2::/48"}
     ],
     "rules": [
       {"query_type": ["HTTPS", "SVCB"], "action": "reject"},
-      {"clash_mode": "Direct", "server": "ali"},
+      {"clash_mode": "Direct", "server": "isp"},
       {"clash_mode": "Global", "server": "fake-ip-dns-server"},
-      {"rule_set": ["fakeipfilter-cn", "geosite-mycn", "cn", "microsoft@cn", "apple@cn", "steam@cn", "private"], "server": "ali"},
+      {"rule_set": ["fakeipfilter-cn", "geosite-mycn", "cn", "microsoft@cn", "apple@cn", "steam@cn", "private"], "server": "isp"},
       {"rule_set": "fakeipfilter-!cn", "server": "google"},
       {"type": "logical", "mode": "and", "rules": [{"query_type": ["A", "AAAA"]}, {"rule_set": "geolocation-!cn", "invert": true}], "action": "evaluate", "server": "google", "client_subnet": "223.5.5.0/24", "timeout": "4s"},
       {"match_response": true, "response_rcode": "NXDOMAIN", "action": "respond"},
-      {"match_response": true, "rule_set": "geoip-cn", "server": "ali"},
+      {"match_response": true, "rule_set": "geoip-cn", "server": "isp"},
       {"query_type": ["A", "AAAA"], "server": "fake-ip-dns-server", "rewrite_ttl": 1}
     ],
     "final": "google",
@@ -55,7 +55,7 @@
     {"tag": "自动选择", "type": "urltest", "outbounds": [], "url": "https://clients1.google.com/generate_204", "interval": "30m", "tolerance": 100},
     {"tag": "延迟辅助", "type": "urltest", "outbounds": ["直连"], "url": "http://connect.rom.miui.com/generate_204", "interval": "30m"},
     {"tag": "GLOBAL", "type": "selector", "outbounds": ["默认代理", "AI", "YouTube", "Google", "Github", "Telegram", "TikTok", "Netflix", "Wallet", "Steam", "Microsoft", "OneDrive", "Apple", "Download", "Socks5", "Bybit", "KRAV", "漏网之鱼", "日本手动", "狮城手动", "香港手动", "美国手动", "台湾手动", "韩国手动", "手动选择", "自动选择", "延迟辅助", "直连"]},
-    {"tag": "直连", "type": "direct", "domain_resolver": "ali"}
+    {"tag": "直连", "type": "direct", "domain_resolver": "isp"}
   ],
   "http_clients": [
     {"tag": "直连下载", "detour": "直连"}
@@ -116,7 +116,7 @@
     "final": "漏网之鱼",
     "default_http_client": "直连下载",
     "auto_detect_interface": true,
-    "default_domain_resolver": {"server": "ali"}
+    "default_domain_resolver": {"server": "isp"}
   },
   "inbounds": [
     {
